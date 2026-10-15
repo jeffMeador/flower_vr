@@ -589,3 +589,42 @@ bool StereoGameViewProj(float m[16], float fwd[3])
     memcpy(fwd, g_fwd, sizeof(g_fwd));
     return true;
 }
+
+static int g_decouplePitch = -1; // [xr] decouplePitch: read once
+
+bool StereoDecouplePitch()
+{
+    if (g_decouplePitch < 0)
+    {
+        wchar_t ini[MAX_PATH];
+        wcscpy_s(ini, g_iniPath);
+        // g_iniPath is the ini itself (set in StereoLoadConfig)
+        g_decouplePitch = GetPrivateProfileIntW(L"xr", L"decouplePitch", 0, ini) != 0 ? 1 : 0;
+        Log("[stereo] decouple pitch: %s", g_decouplePitch ? "on (the view follows only the game camera's heading)" : "off");
+    }
+    return g_decouplePitch == 1;
+}
+
+void StereoLevelFrame(float e[3][3])
+{
+    // Keep the heading, drop pitch and roll: x level, y world up, z = the
+    // camera's handedness applied to x cross y (so the frame stays a proper
+    // rotation of the same handedness as the game's).
+    const float c[3] = { e[1][1] * e[2][2] - e[1][2] * e[2][1], e[1][2] * e[2][0] - e[1][0] * e[2][2], e[1][0] * e[2][1] - e[1][1] * e[2][0] };
+    const float hand = (e[0][0] * c[0] + e[0][1] * c[1] + e[0][2] * c[2]) >= 0.0f ? 1.0f : -1.0f;
+    float hx = e[0][0], hz = e[0][2];
+    float l = sqrtf(hx * hx + hz * hz);
+    if (l < 1e-3f)
+    {
+        // Rolled 90 degrees: take the heading from z instead (x = hand * y cross z).
+        float zx = e[2][0], zz = e[2][2];
+        const float zl = sqrtf(zx * zx + zz * zz);
+        if (zl < 1e-3f) return;
+        zx /= zl; zz /= zl;
+        hx = hand * zz; hz = -hand * zx; l = 1.0f;
+    }
+    else { hx /= l; hz /= l; }
+    e[0][0] = hx;          e[0][1] = 0; e[0][2] = hz;
+    e[1][0] = 0;           e[1][1] = 1; e[1][2] = 0;
+    e[2][0] = -hand * hz;  e[2][1] = 0; e[2][2] = hand * hx;
+}

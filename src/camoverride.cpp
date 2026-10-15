@@ -188,6 +188,15 @@ static void OnCameraUpdate(uint8_t* node, uint8_t* wrapper)
     float e[3][4], pos[4];
     memcpy(e, m, sizeof(e));
     memcpy(pos, m + 12, sizeof(pos));
+    if (StereoDecouplePitch())
+    {
+        // The view = the camera's level frame turned by the head (still 1:1);
+        // the steering keeps reading the game's own camera.
+        float a[3][3];
+        for (int i = 0; i < 3; ++i) for (int k = 0; k < 3; ++k) a[i][k] = e[i][k];
+        StereoLevelFrame(a);
+        for (int i = 0; i < 3; ++i) for (int k = 0; k < 3; ++k) e[i][k] = a[i][k];
+    }
     for (int j = 0; j < 3; ++j)
         for (int k = 0; k < 3; ++k)
             m[j * 4 + k] = e[0][k] * R[0 * 3 + j] + e[1][k] * R[1 * 3 + j] + e[2][k] * R[2 * 3 + j];

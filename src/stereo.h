@@ -126,3 +126,10 @@ inline bool IsPerspective(const Mat4& m)
 {
     return fabsf(m.m[3][0]) + fabsf(m.m[3][1]) + fabsf(m.m[3][2]) > 1e-4f; // w row
 }
+
+// [xr] decouplePitch=1: the game camera's pitch and roll don't reach the view;
+// only its heading does (your head does all looking up/down). Comfort option.
+bool StereoDecouplePitch();
+// Replace a camera's axes (rows: x right, y up, z) by its level frame: same
+// heading, world up, same handedness.
+void StereoLevelFrame(float e[3][3]);

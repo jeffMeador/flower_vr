@@ -224,6 +224,7 @@ static void* __fastcall Hook_UpdateView(uint8_t* view)
     if (!StereoTakeHeadForCamera(m, R, t)) return realUpdateView(view);
     float e[3][3], pos[3];
     for (int i = 0; i < 3; ++i) { for (int k = 0; k < 3; ++k) e[i][k] = m[i * 4 + k]; pos[i] = m[12 + i]; }
+    if (StereoDecouplePitch()) StereoLevelFrame(e); // heading only; still 1:1 head tracking
     float n[3][3], np[3];
     for (int j = 0; j < 3; ++j)
         for (int k = 0; k < 3; ++k)
