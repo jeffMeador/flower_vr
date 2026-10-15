@@ -26,7 +26,7 @@
 static PFN_xrGetInstanceProcAddr xrGetInstanceProcAddr_ = nullptr;
 
 #define XR_FUNCS(X) \
-    X(xrDestroyInstance) X(xrGetSystem) X(xrCreateSession) X(xrCreateReferenceSpace) \
+    X(xrDestroyInstance) X(xrGetInstanceProperties) X(xrGetSystem) X(xrCreateSession) X(xrCreateReferenceSpace) \
     X(xrEnumerateSwapchainFormats) X(xrCreateSwapchain) X(xrEnumerateSwapchainImages) \
     X(xrPollEvent) X(xrBeginSession) X(xrEndSession) X(xrWaitFrame) X(xrBeginFrame) \
     X(xrEndFrame) X(xrLocateViews) X(xrAcquireSwapchainImage) X(xrWaitSwapchainImage) \
@@ -115,6 +115,13 @@ static bool LoadLoader()
         Log("[xr] could not load %ls (error %lu)", g_loaderPath, GetLastError());
         return false;
     }
+    // Which runtime the loader will pick (another vendor's runtime here is the usual cause of "no headset").
+    wchar_t active[MAX_PATH] = {};
+    DWORD size = sizeof(active);
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Khronos\\OpenXR\\1", L"ActiveRuntime", RRF_RT_REG_SZ, nullptr, active, &size) == ERROR_SUCCESS)
+        Log("[xr] active OpenXR runtime: %ls", active);
+    else
+        Log("[xr] no active OpenXR runtime set in the registry");
     xrGetInstanceProcAddr_ = (PFN_xrGetInstanceProcAddr)GetProcAddress(loader, "xrGetInstanceProcAddr");
     if (!xrGetInstanceProcAddr_) { Log("[xr] loader has no xrGetInstanceProcAddr"); return false; }
     return true;
@@ -165,7 +172,12 @@ static bool CreateInstance()
     if (!name##_) { Log("[xr] missing function " #name); return false; }
     XR_FUNCS(LOAD)
 #undef LOAD
-    Log("[xr] instance created");
+    XrInstanceProperties ip{ XR_TYPE_INSTANCE_PROPERTIES };
+    if (XR_SUCCEEDED(xrGetInstanceProperties_(g_instance, &ip)))
+        Log("[xr] instance created: runtime %s %u.%u.%u", ip.runtimeName, XR_VERSION_MAJOR(ip.runtimeVersion),
+            XR_VERSION_MINOR(ip.runtimeVersion), XR_VERSION_PATCH(ip.runtimeVersion));
+    else
+        Log("[xr] instance created");
     return true;
 }
 
