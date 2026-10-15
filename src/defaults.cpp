@@ -33,7 +33,8 @@ static const char kDefaultIni[] =
     "cameraFlights=1\r\n"
     "maxSquare=2160\r\n"
     "steering=motion\r\n"
-    "pitchRestDegrees=10\r\n";
+    "pitchRestDegrees=10\r\n"
+    "decouplePitch=1\r\n";
 
 
 static bool Exists(const std::wstring& p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; }

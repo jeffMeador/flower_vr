@@ -599,7 +599,7 @@ bool StereoDecouplePitch()
         wchar_t ini[MAX_PATH];
         wcscpy_s(ini, g_iniPath);
         // g_iniPath is the ini itself (set in StereoLoadConfig)
-        g_decouplePitch = GetPrivateProfileIntW(L"xr", L"decouplePitch", 0, ini) != 0 ? 1 : 0;
+        g_decouplePitch = GetPrivateProfileIntW(L"xr", L"decouplePitch", 1, ini) != 0 ? 1 : 0;
         Log("[stereo] decouple pitch: %s", g_decouplePitch ? "on (the view follows only the game camera's heading)" : "off");
     }
     return g_decouplePitch == 1;

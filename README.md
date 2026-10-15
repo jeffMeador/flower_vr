@@ -17,7 +17,7 @@ Fan project, not affiliated with or endorsed by thatgamecompany or Annapurna Int
 - **Stereo 3D, both eyes every frame,** head-tracked, at the headset's refresh rate (90 Hz tested).
 - **The world follows your gaze:** grass and culling are generated for where you look, not only where you fly.
 - **Motion controls:** tilt the controller left/right to turn and nose up/down to climb or dive; hold the trigger to fly. Thumbstick also works. Tilt also picks the level in the menu.
-- **Comfort:** the view sits behind and a little above and to the left of the petals; the game's fisheye lens effect and distance blur are off in VR.
+- **Comfort:** the horizon stays level while you climb and dive (`decouplePitch`); the view sits behind and a little above and to the left of the petals; the game's fisheye lens effect and distance blur are off in VR.
 - **Menus and title screens** show on a floating screen; the level intro movies (which are black on some PCs) are skipped.
 - **Your files stay untouched:** the mod reads its own settings and a generated override folder; delete them to uninstall.
 
@@ -84,6 +84,7 @@ Keyboard hotkeys (only while the game window has focus): F6 recenter the view, `
 | `[xr] steering` | motion | `motion` or `stick`. |
 | `[xr] tiltTurnDegrees` | 45 | Controller tilt for a full turn. |
 | `[xr] pitchRestDegrees` | 10 | Nose angle that counts as straight for climbing (negative = nose down). |
+| `[xr] decouplePitch` | 1 | Keeps the horizon level: the view follows only the game camera's heading, not its pitch or roll, while your head does all the looking up and down. Much more comfortable; 0 = the game camera tilts the view as you climb and dive. Also used by Journey. |
 | `[xr] invertStickY` | 1 | Thumbstick up = dive in levels. |
 | `[xr] maxSquare` | 2644 | Must match the square resolution in `vrmod_Flower.cfg`. |
 
@@ -113,7 +114,7 @@ What it does:
 - **Depth of field and motion blur are off; the heat shimmer is reduced** to monitor strength (`[stereo] heatShimmer`, 0 to 1, default 0.3).
 - **Online companions work.** The mod only changes what you see, not the game's movement or network data.
 
-Journey settings in `vrmod.ini`: `[xr] cinematicMode` (`auto`, `follow` = always VR, `screen` = always the screen), `cinemaSize`/`cinemaDistance`/`cinemaAspect` (the screen, meters), `cameraSteady` (seconds of smoothing on the camera's distance to you, 0 = off), `promptDistance` (meters). `[debug] cinemaToggle=1` lets the right thumbstick click switch screen/VR by hand.
+Journey settings in `vrmod.ini`: `[xr] decouplePitch` (default 1: the horizon stays level, including on idle shots; 0 keeps the game camera's tilt), `cinematicMode` (`auto`, `follow` = always VR, `screen` = always the screen), `cinemaSize`/`cinemaDistance`/`cinemaAspect` (the screen, meters), `cameraSteady` (seconds of smoothing on the camera's distance to you, 0 = off), `promptDistance` (meters). `[debug] cinemaToggle=1` lets the right thumbstick click switch screen/VR by hand.
 
 **If the view, height or eye separation look wrong, or the menu is cut off:** the game is probably not running in its square VR window. Open `vrmod.log` in the Journey folder: a line `WARNING: the game's frame is ... not square` confirms it. The mod repairs the `<Screen>` line of `vrmod_Journey.cfg` (windowed, Width = Height) when the game starts, so restart the game once. This happens if Journey was never started without the mod before installing it.
 
