@@ -8,7 +8,7 @@ An unofficial VR mod for the PC version of [Flower](https://thatgamecompany.com/
 
 You fly as the wind, with the petals just ahead of you; turning your head looks around the world, and tilting the controller steers, like the original PS3 tilt controls.
 
-**New: [Journey](https://thatgamecompany.com/journey/) (Steam) in alpha.** The same DLL also runs Journey in VR: see [Journey (alpha)](#journey-alpha).
+**New in 1.2: [Journey](https://thatgamecompany.com/journey/) (Steam), in alpha.** The same DLL also runs Journey in VR: see [Journey (alpha)](#journey-alpha).
 
 Fan project, not affiliated with or endorsed by thatgamecompany or Annapurna Interactive. You need your own copy of the game.
 
@@ -34,7 +34,7 @@ Your Flower folder is the GOG install folder, or for Steam e.g. `C:\Program File
 
 ### Option A: download the DLL
 
-1. Download `d3d11.dll` from the [latest release](https://github.com/jeffMeador/flower_vr/releases/latest). One file works with both the GOG and the Steam version (1.0 was GOG only). To check it, run `Get-FileHash d3d11.dll` in PowerShell and compare with the SHA-256 in the release notes.
+1. Download `d3d11.dll` from the [latest release](https://github.com/jeffMeador/flower_vr/releases/latest). One file works with both the GOG and the Steam version (1.0 was GOG only), and since 1.2 also with Journey. To check it, run `Get-FileHash d3d11.dll` in PowerShell and compare with the SHA-256 in the release notes.
 2. Copy it into your Flower folder, next to `Flower.exe`.
 3. Copy `C:\Windows\System32\d3d11.dll` into the same folder and rename the copy `d3d11_orig.dll`. This is the real Direct3D from your own Windows, which the mod forwards to; never share it.
 4. **Play.** Start SteamVR with the headset connected, then launch Flower. On first launch the mod creates `vrmod.ini` (recommended settings, 2160 x 2160 per eye) and `vrmod_Flower.cfg` (a copy of your normal settings with a square screen, 4x MSAA). For the full quality on a fast GPU, replace them with the `.example` files from this repository.
@@ -92,7 +92,7 @@ Resolution, MSAA and grass density are in `vrmod_Flower.cfg` (`Screen Width/Heig
 
 ## Journey (alpha)
 
-The same `d3d11.dll` runs **Journey (Steam version)** in VR. It's playable through most of the game, but rough in places; see the known issues below. Download it from the [v1.2-alpha release](https://github.com/jeffMeador/flower_vr/releases/tag/v1.2-alpha) (the "latest release" link still points to the stable Flower build).
+The same `d3d11.dll` runs **Journey (Steam version)** in VR. It's playable through most of the game, but rough in places; see the known issues below. Get it from the [latest release](https://github.com/jeffMeador/flower_vr/releases/latest) (v1.2 or newer).
 
 **Install:** same as Flower, into the Journey folder (in Steam: right-click Journey → Manage → Browse local files): copy `d3d11.dll` next to `Journey.exe`, and copy `C:\Windows\System32\d3d11.dll` there renamed to `d3d11_orig.dll`. On first launch the mod creates `vrmod.ini` and `vrmod_Journey.cfg` (a copy of your Journey settings with a square window); your normal Journey settings are left alone.
 
