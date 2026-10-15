@@ -80,12 +80,53 @@ void EnsureDefaultSettings(const wchar_t* dllDir)
 
     const GameInfo& game = Game();
     std::wstring cfg = dir + L"\\" + game.vrSettingsName;
-    if (Exists(cfg)) return;
+    UINT side = GetPrivateProfileIntW(L"xr", L"maxSquare", 2160, ini.c_str());
+    if (!side) side = 2160;
+    char screen[200];
+    sprintf_s(screen, "<Screen Anisotrophy=\"16\" FullScreen=\"false\" Height=\"%u\" MultiSampleCount=\"4\" VSync=\"true\" Width=\"%u\"/>", side, side);
+    if (Exists(cfg))
+    {
+        // An existing VR settings file whose window isn't the square, windowed
+        // size (the game wrote its own defaults - native fullscreen - because
+        // there was no normal settings file to copy on the first run, or it was
+        // edited): the stereo, head tracking and menus all assume a square
+        // frame. Fix just its <Screen> line.
+        std::string text;
+        if (!ReadAll(cfg, text)) return;
+        size_t a = text.find("<Screen ");
+        size_t b = a == std::string::npos ? a : text.find("/>", a);
+        if (b == std::string::npos) return;
+        const std::string cur = text.substr(a, b + 2 - a);
+        auto attr = [&](const char* name) -> unsigned {
+            size_t at = cur.find(std::string(name) + "=\"");
+            return at == std::string::npos ? 0u : (unsigned)strtoul(cur.c_str() + at + strlen(name) + 2, nullptr, 10);
+        };
+        const unsigned w = attr("Width"), h = attr("Height");
+        const bool full = cur.find("FullScreen=\"true\"") != std::string::npos;
+        if (w == h && w > 0 && !full) return; // any square windowed size is a choice (e.g. smaller for a weaker GPU)
+        // Keep its other choices (MSAA, anisotropy); square, windowed.
+        std::string fixed = cur;
+        auto setAttr = [&](const char* name, const std::string& v) {
+            size_t at = fixed.find(std::string(name) + "=\"");
+            if (at == std::string::npos) return;
+            size_t vs = at + strlen(name) + 2, ve = fixed.find('"', vs);
+            if (ve != std::string::npos) fixed.replace(vs, ve - vs, v);
+        };
+        setAttr("Width", std::to_string(side));
+        setAttr("Height", std::to_string(side));
+        setAttr("FullScreen", "false");
+        text.replace(a, b + 2 - a, fixed);
+        const bool ok = WriteAll(cfg, text);
+        Log("[defaults] %ls had a %ux%u%s screen: %s it to a windowed %u x %u square",
+            game.vrSettingsName.c_str(), w, h, full ? " fullscreen" : "", ok ? "set" : "could NOT set", side, side);
+        return;
+    }
     const std::wstring& src = game.settingsPath;
     std::string text;
     if (src.empty() || !ReadAll(src, text))
     {
-        Log("[defaults] no %ls and no %ls to base it on (start the game once without the mod)",
+        Log("[defaults] no %ls and no %ls to base it on: the game makes its own this time; "
+            "restart the game once and the mod sets it to the square VR window",
             game.vrSettingsName.c_str(), src.c_str());
         return;
     }
@@ -97,10 +138,6 @@ void EnsureDefaultSettings(const wchar_t* dllDir)
         return;
     }
     // Square size = the ini's maxSquare, so the mode list offers exactly this size.
-    UINT side = GetPrivateProfileIntW(L"xr", L"maxSquare", 2160, ini.c_str());
-    if (!side) side = 2160;
-    char screen[200];
-    sprintf_s(screen, "<Screen Anisotrophy=\"16\" FullScreen=\"false\" Height=\"%u\" MultiSampleCount=\"4\" VSync=\"true\" Width=\"%u\"/>", side, side);
     text.replace(a, b + 2 - a, screen);
     bool ok = WriteAll(cfg, text);
     Log("[defaults] no %ls: %s one from %ls with a square %u x %u, 4x MSAA, windowed screen",

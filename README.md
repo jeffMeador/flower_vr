@@ -115,6 +115,8 @@ What it does:
 
 Journey settings in `vrmod.ini`: `[xr] cinematicMode` (`auto`, `follow` = always VR, `screen` = always the screen), `cinemaSize`/`cinemaDistance`/`cinemaAspect` (the screen, meters), `cameraSteady` (seconds of smoothing on the camera's distance to you, 0 = off), `promptDistance` (meters). `[debug] cinemaToggle=1` lets the right thumbstick click switch screen/VR by hand.
 
+**If the view, height or eye separation look wrong, or the menu is cut off:** the game is probably not running in its square VR window. Open `vrmod.log` in the Journey folder: a line `WARNING: the game's frame is ... not square` confirms it. The mod repairs the `<Screen>` line of `vrmod_Journey.cfg` (windowed, Width = Height) when the game starts, so restart the game once. This happens if Journey was never started without the mod before installing it.
+
 Known issues (alpha):
 - **Cutscene detection misses some scenes:** some end-of-chapter visions and story scenes play in VR instead of on the screen.
 - **Idle and some cutscene camera angles feel off in VR.**

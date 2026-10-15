@@ -262,6 +262,10 @@ static bool CreateSession(IDXGISwapChain* gameSwapChain)
     Log("[xr] backbuffer %ux%u fmt=%d samples=%u; swapchain %ux%u fmt=%d; HMD recommends %ux%u per eye",
         bbDesc.Width, bbDesc.Height, (int)bbDesc.Format, bbDesc.SampleDesc.Count, g_size, g_size, (int)g_format,
         views[0].recommendedImageRectWidth, views[0].recommendedImageRectHeight);
+    if (bbDesc.Width != bbDesc.Height)
+        Log("[xr] WARNING: the game's frame is %ux%u, not square: the view, head tracking and menus will be wrong. "
+            "Check the <Screen> line of the mod's settings file (vrmod_%s.cfg): windowed, Width = Height. "
+            "The mod fixes it on the next start - restart the game once.", bbDesc.Width, bbDesc.Height, Game().nameA);
 
     for (int e = 0; e < 2; ++e)
     {
